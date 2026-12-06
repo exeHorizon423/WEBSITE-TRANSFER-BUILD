@@ -70,6 +70,36 @@ class RunnerTest(unittest.TestCase):
         for sid in list(runner._sessions):
             runner.forget(sid)
 
+    def test_start_from_foreign_thread(self):
+        """Java threads are unknown to `threading`; starting a session from one must not recurse."""
+        import _thread
+        d = project({"app.py": FLASK_APP % "F", "templates/index.html": "F:{{ name }}"})
+        port = free_port()
+        done = []
+
+        def foreign():
+            try:
+                done.append(runner.info())
+                done.append(runner.start_session("f", d, "app.py", port, "script"))
+            except BaseException as e:  # noqa
+                done.append(repr(e))
+
+        _thread.start_new_thread(foreign, ())
+        end = time.time() + 5
+        while len(done) < 2 and time.time() < end:
+            time.sleep(0.05)
+        self.assertEqual(len(done), 2, done)
+        self.assertTrue(json.loads(done[1])["ok"], done)
+        self.assertEqual(wait_state("f", ("running", "error"))[0], "running")
+        self.assertEqual(get(port), "F:F")
+        # stop also from a foreign thread
+        res = []
+        _thread.start_new_thread(lambda: res.append(runner.stop_session("f")), ())
+        end = time.time() + 6
+        while not res and time.time() < end:
+            time.sleep(0.05)
+        self.assertTrue(res)
+
     def test_info(self):
         d = json.loads(runner.info())
         self.assertTrue(d["packages"]["flask"])

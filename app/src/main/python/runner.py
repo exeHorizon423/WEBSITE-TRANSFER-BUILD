@@ -34,8 +34,16 @@ _sessions_lock = threading.RLock()
 _ERR_RE = re.compile(r"\b(ERROR|CRITICAL|Exception|Error)\b")
 
 
+def _thread_obj():
+    # Never call threading.current_thread() here: for threads that were not started by
+    # `threading` (every Java thread that calls into Python) it creates a _DummyThread,
+    # whose __init__ goes through our patched Thread.__init__ -> infinite recursion.
+    return threading._active.get(threading.get_ident())
+
+
 def _current_sid():
-    return getattr(threading.current_thread(), "_wtb_sid", None)
+    t = _thread_obj()
+    return getattr(t, "_wtb_sid", None) if t is not None else None
 
 
 def _current_session():
@@ -212,7 +220,7 @@ def _install():
 
     def thread_init(self, *args, **kwargs):
         orig_init(self, *args, **kwargs)
-        self._wtb_sid = getattr(threading.current_thread(), "_wtb_sid", None)
+        self._wtb_sid = _current_sid()
 
     threading.Thread.__init__ = thread_init
     _patch_flask()
