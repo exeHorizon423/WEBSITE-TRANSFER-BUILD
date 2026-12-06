@@ -21,3 +21,17 @@ JDK 17, Android SDK 34, Python 3.12 on PATH: `./gradlew assembleDebug`
 - [docs/RUNTIME_SETUP.md](docs/RUNTIME_SETUP.md) – how the runtimes work
 - [docs/TESTING.md](docs/TESTING.md) – device test checklist and test report
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md) – known limitations
+
+## "Unsafe app" / Play Protect warning
+Android may show *"Unsafe app blocked"* or *"App not scanned"* when you install the APK. This is expected for this project:
+
+- The APK is built by GitHub Actions and signed with the **debug key** (no Play Store signature, no reputation history).
+- The app is sideloaded, not installed from Google Play.
+- Play Protect also flags apps that **download and run native executables** (cloudflared, ngrok, node) and use `targetSdk 28`; this app does both by design (see `docs/RUNTIME_SETUP.md`).
+
+A warning is therefore not evidence of malware, and a clean VirusTotal result is not a guarantee either. The way to verify is the source:
+- All code is in this repository and the APK is produced by the public workflow in `.github/workflows/android-build.yml`.
+- Network access: only the downloads listed in `docs/RUNTIME_SETUP.md` (cloudflared from github.com, ngrok from bin.equinox.io / ngrok-agent.s3.amazonaws.com, an optional Node.js URL **you** enter) and the tunnels you start.
+- Account and ngrok token stay on the device (PBKDF2 hash / Android Keystore). Nothing is sent to the developer.
+
+To install: *Install anyway* (or Play Protect → *More details* → *Install anyway*). Only install APKs you downloaded yourself from this repository's Actions artifacts.
