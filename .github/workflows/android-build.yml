@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -33,12 +33,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
+      - name: Install SDK packages (runner image ships the Android SDK)
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -64,7 +63,7 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
           echo "APK: $APK ($(du -h "$APK" | cut -f1))"
-          BT="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          BT="${ANDROID_HOME}/build-tools/34.0.0"
           "$BT/aapt2" dump badging "$APK" | grep -E "^package:|native-code|sdkVersion|targetSdkVersion"
           "$BT/aapt2" dump badging "$APK" | grep -q "native-code: 'arm64-v8a'" || { echo "arm64-v8a missing"; exit 1; }
           if "$BT/aapt2" dump badging "$APK" | grep "native-code" | grep -Eq "armeabi|x86"; then
