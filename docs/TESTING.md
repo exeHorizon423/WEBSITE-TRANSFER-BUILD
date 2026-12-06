@@ -4,8 +4,8 @@
 | Suite | Where | Result |
 |---|---|---|
 | `tests/python/test_runner.py` (9 tests: Flask+templates, port override, two isolated sessions, port conflict, error log, static site, WSGI-only app, stopping a busy loop, address-in-use) | host CPython 3.13, run during development and in CI | **9/9 passed** locally |
-| `CoreTest.kt` (URL validation, path safety, PBKDF2, ELF check, URL parsing, zip-slip) | `./gradlew testDebugUnitTest` in CI | runs in CI |
-| APK build + validation (ARM64 only, Python bundled, signature) | GitHub Actions | see the Actions run |
+| `CoreTest.kt` (URL validation, path safety, PBKDF2, ELF check, URL parsing, zip-slip) | `./gradlew testDebugUnitTest` in CI | passed in CI |
+| APK build + validation (ARM64 only, Python bundled, signature) | GitHub Actions | passed in CI (artifact website-transfer-and-build-debug-arm64) |
 
 ## Device checklist (ARM64 phone, Android 8+)
 1. Install APK → create account → relaunch → login works; wrong password rejected.
