@@ -211,7 +211,7 @@ class ProjectScreen(private val s: Session) : Screen() {
         urlView.setOnClickListener { act.copyToClipboard("url", s.url) }
         head.addv(urlView, t = 4)
         actionRow = act.hbox()
-        actionRow.addv(act.btn("Open in Chrome") { openInChrome(s.url) }, w = WRAP, r = 8)
+        actionRow.addv(act.btn("Open in Chrome") { act.openInChrome(s.url) }, w = WRAP, r = 8)
         actionRow.addv(act.btn("Public URL") { act.show(TunnelScreen(s.url)) }, w = WRAP)
         head.addv(actionRow, t = 6)
 
