@@ -21,6 +21,7 @@ JDK 17, Android SDK 34, Python 3.12 on PATH: `./gradlew assembleDebug`
 - [docs/RUNTIME_SETUP.md](docs/RUNTIME_SETUP.md) – how the runtimes work
 - [docs/TESTING.md](docs/TESTING.md) – device test checklist and test report
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md) – known limitations
+- [docs/VIRUSTOTAL.md](docs/VIRUSTOTAL.md) – VirusTotal scan of a build
 
 ## "Unsafe app" / Play Protect warning
 Android may show *"Unsafe app blocked"* or *"App not scanned"* when you install the APK. This is expected for this project:
