@@ -54,10 +54,10 @@ jobs:
           python --version
 
       - name: Unit tests (Kotlin)
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+        run: ci/gradle_annotate.sh testDebugUnitTest
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+        run: ci/gradle_annotate.sh assembleDebug
 
       - name: Validate APK
         run: |
